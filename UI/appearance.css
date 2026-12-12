@@ -1,0 +1,255 @@
+/* Text, sizes, shapes and spacing. Set by common.js from the settings. */
+:root {
+  --lyric-scale: 1;
+  --current-scale: 1.15;
+  --line-gap: 14px;
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+  --font-lyrics: "Segoe UI", system-ui, sans-serif;
+  /* Shape tokens: one set of corner sizes for every control and panel */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+}
+
+* { box-sizing: border-box; }
+
+button { font-family: inherit; }
+
+.menu-item { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--fg);
+             font-size: 15px; padding: 10px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+
+.menu-item.sub { padding-left: 28px; font-size: 14px; color: var(--muted); }
+
+#title { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.02em; margin-top: 20px; max-width: 100%;
+         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#artist { color: var(--muted); font-size: 16px; margin-top: 4px; max-width: 100%;
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kind { min-height: 18px; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--accent); }
+
+/* One lyric line. Past lines are brighter than the ones still to come. */
+.line { font-family: var(--font-lyrics);
+        font-size: calc(clamp(20px, 2.8vw, 32px) * var(--lyric-scale));
+        font-weight: 700; letter-spacing: -0.01em; line-height: 1.3;
+        padding: calc(var(--line-gap) / 2) 0;
+        color: var(--lyric-idle); opacity: .5;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, .3);
+        overflow-wrap: anywhere; text-wrap: pretty;
+        transform-origin: left center; transition: opacity .3s, transform .35s, color .3s; }
+
+.expressive .line.active { transform: scale(var(--current-scale)); }
+
+/* Text pieces: a whole line (.t) or one word (.w). */
+.t, .w { display: inline-block; max-width: 100%; }
+
+#status { position: absolute; inset: 0; display: flex; align-items: center;
+          justify-content: center; color: var(--muted); font-size: 18px;
+          text-align: center; padding: 20px; }
+
+/* ---------- Layout editing ---------- */
+.editable { outline: 2px dashed transparent; outline-offset: 8px; border-radius: 10px;
+            transition: outline-color .2s; }
+
+#editbar button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* ---------- Search dialog ---------- */
+dialog { background: var(--panel); color: var(--fg); border: 0; border-radius: var(--radius-l); padding: 22px;
+         width: min(420px, 92vw); font-family: var(--font-ui); }
+
+dialog h2 { margin: 0 0 14px; font-size: 18px; }
+
+dialog label { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+dialog input { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 15px; color: var(--fg);
+               background: var(--button); border: 0; border-radius: 8px; padding: 9px 10px; }
+
+dialog p { font-size: 14px; margin: 12px 0 0; color: var(--muted); min-height: 1.2em; }
+
+dialog p.result { color: var(--accent); font-weight: 600; font-size: 16px; }
+
+.dialog-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+.dialog-buttons button { font: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 8px;
+                         background: var(--button); color: var(--fg); padding: 9px 14px; }
+
+.dialog-buttons button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.tab { text-align: left; border: 0; background: none; color: var(--muted); font-size: 15px;
+       padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+
+.content h2.section-title { font-size: 22px; margin: 0 0 6px; }
+
+.content .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
+
+.card { background: var(--panel); border-radius: var(--radius-l); padding: 18px 20px; margin-bottom: 16px; }
+
+.card h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+           color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+
+.card p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+select, input[type="color"] { font: inherit; font-size: 15px; color: var(--fg); background: var(--button);
+         border: 0; border-radius: 8px; padding: 8px 10px; }
+
+select { min-width: 200px; }
+
+input[type="color"] { width: 56px; height: 36px; padding: 3px; cursor: pointer; }
+
+input[type="range"] { width: 100%; margin-top: 10px; accent-color: var(--accent); }
+
+.value { color: var(--accent); font-size: 14px; float: right; font-weight: 400; }
+
+button.action { font-size: 15px; cursor: pointer; border: 0; border-radius: 8px; background: var(--accent);
+                color: var(--on-accent); font-weight: 600; padding: 10px 16px; margin-top: 12px; }
+
+button.action.quiet { background: var(--button); color: var(--fg); }
+
+button.action:disabled { opacity: .5; cursor: default; }
+
+.status-text { color: var(--muted); font-size: 14px; margin-left: 10px; }
+
+.source-row button { font: inherit; cursor: pointer; border: 0; border-radius: 6px;
+                     background: var(--button); color: var(--fg); padding: 4px 9px; }
+
+.source-row button:disabled { opacity: .3; cursor: default; }
+
+.chip { font: inherit; font-size: 13px; cursor: pointer; border: 0; border-radius: 16px;
+        background: var(--button); color: var(--fg); padding: 6px 12px; }
+
+.caption { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+
+.example-caption { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.45; min-height: 3.4em; }
+
+.example-caption b { color: var(--fg); }
+
+.hint { border-radius: 10px; transition: background .2s; padding: 4px 6px; margin-left: -6px; margin-right: -6px; }
+
+.cand { display: flex; align-items: center; gap: 10px; background: var(--button); border-radius: 10px; padding: 10px 12px; }
+
+.cand-body { flex: 1; min-width: 0; }
+
+.cand-src { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+.cand-sample { margin-top: 4px; font-size: 13px; color: var(--fg); }
+
+.cand-sample span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cand button { flex: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 12px; }
+
+.cand button:disabled { opacity: .5; cursor: default; }
+
+#c-input { width: 100%; box-sizing: border-box; font-family: Consolas, monospace; font-size: 13px; color: var(--fg);
+           background: var(--button); border: 0; border-radius: 8px; padding: 10px; resize: vertical; }
+
+#c-output { margin: 10px 0 0; max-height: 40vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+            font-family: Consolas, monospace; font-size: 12px; color: var(--fg); background: var(--bg);
+            border-radius: 8px; padding: 10px; min-height: 60px; }
+
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+
+#v-list .cand img { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; }
+
+/* Settings: YouTube key */
+#yt-key { width: 100%; box-sizing: border-box; margin-top: 8px; font: inherit; font-size: 15px; color: var(--fg);
+          background: var(--button); border: 0; border-radius: 8px; padding: 9px 10px; }
+
+/* Info dialog: label and value pairs */
+.info-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 12px 0 0; font-size: 14px; }
+
+.info-rows dt { color: var(--muted); }
+
+.info-rows dd { margin: 0; word-break: break-word; }
+
+.example-caption { max-width: 620px; }
+
+.op-lyric { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; text-align: center;
+            font-size: 15px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000;
+            background: linear-gradient(transparent, rgba(0, 0, 0, .75)); min-height: 2.4em; }
+
+.op-none { font-size: 13px; color: var(--muted); align-self: center; margin-right: auto; }
+
+.op-hint { font-size: 12px; color: var(--muted); }
+
+#offset-dialog h2 { margin: 0 0 14px; font-size: 18px; }
+
+#offset-dialog p { font-size: 14px; margin: 12px 0 0; color: var(--muted); }
+
+#offset-dialog textarea { width: 100%; box-sizing: border-box; margin-top: 6px; font-family: Consolas, monospace;
+                          font-size: 12px; color: var(--fg); background: var(--button); border: 0; border-radius: 8px; padding: 8px; }
+
+/* Settings samples: the small live previews beside each section. */
+.sample-title { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+                margin: 0 0 8px; font-weight: 600; }
+.sample-text { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.sample-box { border-radius: 12px; overflow: hidden; border: 1px solid var(--button); background: var(--panel); }
+.sample-box:not(.sample-box-text) { aspect-ratio: 16 / 10; }
+.sample-font { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.sample-idle { font-size: 15px; opacity: .8; }
+.sample-active { font-size: 19px; }
+.sample-accent { font-size: 26px; font-weight: 700; }
+.bgs-line { font-size: 14px; font-weight: 700; text-shadow: 0 1px 4px #000; color: var(--lyric-active); }
+.vs-label { font-size: 12px; color: #fff; text-shadow: 0 1px 3px #000; }
+.swatch { border: 1px solid var(--button); }
+
+/* Settings samples fill the height of their row. */
+.sample-box:not(.sample-box-text), .sample-box-text { aspect-ratio: auto; }
+
+/* Lyric search: the test log fills its card */
+#test-out { width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px; border: 0; border-radius: 8px;
+            font-family: Consolas, monospace; font-size: 12px; resize: none; }
+
+/* Look: the samples are small so the settings get the room */
+.panel[data-panel="look"] .sample .sample-box { min-height: 120px; }
+
+/* Radio groups: one choice at a time, shown as pills */
+.radios { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.radios label { font-size: 13px; color: var(--fg); background: var(--button); border-radius: 16px;
+                padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.radios input[type="radio"] { margin: 0; width: auto; accent-color: var(--accent); cursor: pointer; }
+.radios label:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* Lyric search: the expanded raw lyrics and the buttons beside each result */
+.cand { flex-wrap: wrap; }
+.cand-buttons { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.cand-buttons button { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px;
+                       background: var(--button); color: var(--fg); padding: 8px 12px; }
+.cand-buttons button:last-child { background: var(--accent); color: var(--on-accent); }
+.cand-raw { margin: 8px 0 0; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+            font-family: Consolas, monospace; font-size: 12px; color: var(--fg); background: var(--bg);
+            border-radius: 8px; padding: 10px; }
+
+/* Full lyrics window (Expand): bigger, scrolls, X in the corner */
+#lyrics-view { width: min(640px, 94vw); height: min(80vh, 720px); padding: 22px 22px 16px; display: flex; flex-direction: column; }
+#lyrics-view h2 { padding-right: 36px; }
+.dialog-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 16px;
+            background: var(--button); color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; }
+.lv-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+.lv-line { font-size: 15px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; word-break: break-word; }
+.lv-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+
+/* A closed dialog stays hidden (the flex rule above must not show it) */
+#lyrics-view:not([open]) { display: none; }
+
+/* Menu opening: the panel drops in and its items follow one after another */
+.menu { opacity: 0; transform: translateY(-10px) scale(.96); transform-origin: top right;
+        transition: opacity .2s ease, transform .26s cubic-bezier(.2, .8, .2, 1); }
+.menu.open { opacity: 1; transform: none; }
+.menu.open .menu-item { animation: menu-item-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+.menu.open .menu-item:nth-child(2) { animation-delay: .03s; }
+.menu.open .menu-item:nth-child(3) { animation-delay: .06s; }
+.menu.open .menu-item:nth-child(4) { animation-delay: .09s; }
+.menu.open .menu-item:nth-child(5) { animation-delay: .12s; }
+.menu.open .menu-item:nth-child(6) { animation-delay: .15s; }
+.menu.open .menu-item:nth-child(7) { animation-delay: .18s; }
+.menu.open .menu-item:nth-child(8) { animation-delay: .21s; }
+.menu.open .menu-item:nth-child(9) { animation-delay: .24s; }
+.menu.open .menu-item:nth-child(10) { animation-delay: .27s; }
+.menu.open .menu-item:nth-child(11) { animation-delay: .30s; }
+.menu.open .menu-item:nth-child(12) { animation-delay: .33s; }
+.menu.open .menu-item:nth-child(13) { animation-delay: .36s; }
+.menu.open .menu-item:nth-child(14) { animation-delay: .39s; }
+.menu.open .menu-item:nth-child(15) { animation-delay: .42s; }
+@keyframes menu-item-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .menu, .menu.open .menu-item { transition: none; animation: none; } }

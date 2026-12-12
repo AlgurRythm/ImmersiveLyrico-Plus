@@ -1,0 +1,86 @@
+/* Colours, backgrounds and shadows. Set by common.js from the theme and the settings. */
+:root {
+  --bg: #181825;
+  --panel: #1e1e2e;
+  --fg: #cdd6f4;
+  --muted: #6c7086;
+  --dim: #7f849c;
+  --accent: #7dd3fc;
+  --button: #313244;
+  --on-accent: #11111b;
+  --lyric-active: #ffffff;
+  --lyric-idle: #7f849c;
+}
+
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-ui); }
+
+a { color: inherit; text-decoration: none; }
+
+.menu-btn:hover { filter: brightness(1.2); }
+
+.menu-item:hover { background: var(--button); }
+
+.menu-item.sep { border-top: 1px solid var(--button); margin-top: 4px; }
+
+#art { width: 100%; aspect-ratio: 1; border-radius: 18px; object-fit: cover;
+       background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); display: block; }
+
+#bar:hover { height: 10px; }
+
+#play:hover { filter: brightness(1.1); }
+
+#play:disabled { background: var(--button); color: var(--muted); cursor: default; }
+
+.line.past { color: var(--lyric-active); opacity: .65; }
+
+.line.active { color: var(--lyric-active); opacity: 1; }
+
+.glow .line.active { filter: drop-shadow(0 0 10px var(--accent)); }
+
+body.editing .editable { outline-color: var(--accent); cursor: move; }
+
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+
+.tab:hover { color: var(--fg); background: var(--button); }
+
+.tab.on { color: var(--on-accent); background: var(--accent); font-weight: 600; }
+
+.switch input:checked + span { background: var(--accent); }
+
+.switch input:checked + span::after { transform: translateX(22px); background: var(--on-accent); }
+
+.chip.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* ---------- Album background ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center;
+            pointer-events: none; opacity: var(--bd-op, .6); transition: opacity .6s; }
+
+.backdrop.blur { transform: scale(var(--bd-scale, 1.2)); filter: blur(var(--bd-blur, 40px)) saturate(1.1); }
+
+.backdrop.dim { filter: brightness(.4) saturate(1.05); }
+
+.hint.on { background: var(--button); }
+
+.dimmer { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: background .3s; }
+
+#console-dialog code { color: var(--accent); }
+
+/* Spinning vinyl (menu) */
+#art.vinyl { border-radius: 50%; box-shadow: 0 0 0 6px #111, 0 0 0 7px #333, 0 12px 40px rgba(0, 0, 0, .45);
+             animation: vinyl-spin 18s linear infinite; animation-play-state: paused; }
+
+body.playing #art.vinyl { animation-play-state: running; }
+
+/* Music video behind the player */
+.backdrop.video { transform: scale(var(--bd-scale, 1.2)); filter: blur(var(--bd-blur, 40px)); }
+
+.backdrop.video .vframe { position: absolute; inset: 0; }
+
+.backdrop.video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                        pointer-events: none; }
+
+/* No dimming behind any dialog. */
+dialog::backdrop { background: transparent; }
+
+/* Lyric search: the test log is black with white text */
+#test-out { background: #000; color: #fff; }

@@ -1,0 +1,123 @@
+/* Playlists: the menu entries and the side panel that lists a playlist's songs. */
+.pl-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 25; width: min(380px, 92vw);
+            display: flex; flex-direction: column; background: var(--panel); color: var(--fg);
+            box-shadow: -12px 0 40px rgba(0, 0, 0, .45); padding: 18px 16px 16px; box-sizing: border-box;
+            padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+.pl-panel[hidden] { display: none; }
+.pl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.pl-title { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.pl-count { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.pl-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--button);
+            color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; }
+.pl-songs { list-style: none; margin: 0; padding: 0 4px 0 0; overflow-y: auto; flex: 1; min-height: 0; }
+.pl-songs li { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px; }
+.pl-songs li:hover { background: var(--button); }
+.pl-num { width: 26px; flex: none; text-align: right; color: var(--muted); font-size: 13px; }
+.pl-song-body { flex: 1; min-width: 0; }
+.pl-song-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-song-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-time { flex: none; font-size: 12px; color: var(--muted); }
+.pl-empty { color: var(--muted); font-size: 14px; list-style: none; }
+
+/* The embedded player, above the song list */
+.pl-player { margin-bottom: 12px; position: relative; }
+.pl-player[hidden] { display: none; }
+/* Audio only: the YouTube picture is kept off screen; the sound plays from it */
+#pl-yt { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; left: -9999px; }
+.pl-controls { display: flex; gap: 8px; margin-top: 10px; }
+.pl-controls button { flex: 1; font: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 8px;
+                      background: var(--button); color: var(--fg); padding: 8px 10px; }
+.pl-controls button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.pl-now { margin-top: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-songs li { cursor: pointer; }
+.pl-songs li.now { background: var(--button); }
+.pl-songs li.now .pl-song-title { color: var(--accent); }
+
+/* The playlist button beside the three dots, and its list of playlists */
+.pl-btn { right: 60px; font-size: 18px; }
+.pl-btn[hidden] { display: none; }
+.pl-pop { position: fixed; top: 58px; right: 60px; z-index: 21; min-width: 220px; max-width: 80vw; padding: 6px;
+          background: var(--panel); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+.pl-pop[hidden] { display: none; }
+.pl-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--fg);
+                 font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+                 overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-pop button:hover { background: var(--button); }
+.pl-pop .pl-empty-note { padding: 10px 12px; font-size: 14px; color: var(--muted); }
+
+/* Menus on the left: the three dots, then the playlist button beside them */
+.menu-btn { left: 12px; right: auto; }
+.menu { left: 12px; right: auto; transform-origin: top left; }
+.pl-btn { left: 60px; right: auto; }
+.pl-pop { left: 60px; right: auto; }
+
+/* The "?" button in the bottom right, and the tools panel above it */
+.help-btn { position: fixed; right: 12px; bottom: 12px; z-index: 20; width: 40px; height: 40px; border: 0;
+            border-radius: 10px; background: var(--button); color: var(--fg); font: inherit; font-size: 20px;
+            font-weight: 700; cursor: pointer; }
+.help-btn:hover { filter: brightness(1.2); }
+.help-menu { top: auto; bottom: 60px; right: 12px; left: auto; min-width: 240px; max-height: 70vh; overflow-y: auto; }
+
+/* The tiny album beside the song's name in the playlist panel */
+.pl-now-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.pl-art { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; background: var(--button); }
+.pl-art[hidden] { display: none; }
+.pl-now-row .pl-now { margin-top: 0; min-width: 0; }
+
+/* The ? panel opens upward from its button (the animation is in the menu style) */
+.help-menu { transform-origin: bottom right; }
+
+/* Each song's picture, always shown */
+.pl-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: none; background: var(--button); }
+.pl-thumb[hidden] { display: none; }
+
+/* The song that is playing stands out */
+.pl-songs li { border-left: 3px solid transparent; }
+.pl-songs li.now { background: var(--button); border-left-color: var(--accent); }
+.pl-songs li.now .pl-song-title { color: var(--accent); font-weight: 700; }
+.pl-songs li.now .pl-num::after { content: " \25B6"; color: var(--accent); font-size: 10px; }
+
+/* Volume */
+#pl-volume { flex: 1.4; min-width: 60px; accent-color: var(--accent); margin: 0; }
+
+/* The sync bar: fills from 0 to the time until the next read of the player */
+.sync-bar { position: fixed; left: 12px; bottom: 12px; z-index: 20; width: 160px; height: 6px; border-radius: 3px;
+            background: var(--button); overflow: hidden; }
+.sync-bar[hidden] { display: none; }
+#sync-fill { height: 100%; width: 0; background: var(--accent); }
+
+/* The Sync button, shown when the lyrics are scrolled away from the line being sung */
+.lyrics-sync { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5;
+               border: 0; border-radius: 18px; padding: 9px 18px; font: inherit; font-size: 14px; font-weight: 600;
+               background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.lyrics-sync[hidden] { display: none; }
+
+/* The playlist panel: 20% wider than before, slides in and out, and easier to read */
+.pl-panel { width: min(456px, 94vw); transform: translateX(105%);
+            transition: transform .34s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; border-radius: 16px 0 0 16px;
+            border-left: 1px solid var(--button); }
+.pl-panel.open { transform: none; }
+.pl-head { padding: 4px 4px 14px; border-bottom: 1px solid var(--button); margin-bottom: 14px; }
+.pl-title { font-size: 20px; }
+.pl-songs li { padding: 11px 10px; gap: 12px; transition: background .18s; }
+.pl-songs li.now { box-shadow: inset 3px 0 0 var(--accent); }
+.pl-song-title { font-size: 15px; }
+.pl-song-artist { font-size: 13px; }
+
+/* The playlist list under the playlist button: animates in and out */
+.pl-pop { transform-origin: top left; opacity: 0; transform: translateY(-6px) scale(.97);
+          transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .2, 1); }
+.pl-pop.open { opacity: 1; transform: none; }
+
+/* The account at the top right: picture and name */
+.acct { position: fixed; top: 12px; right: 12px; z-index: 22; display: flex; align-items: center; gap: 10px;
+        background: var(--panel); color: var(--fg); border-radius: 24px; padding: 4px 14px 4px 4px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .3); font-size: 14px; max-width: 60vw; }
+.acct[hidden] { display: none; }
+.acct img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; background: var(--button); }
+.acct img[hidden] { display: none; }
+#acct-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Volume: its own row, with the slider full width so 0 and 100 are easy to reach */
+.pl-controls { flex-wrap: wrap; }
+#pl-volume { flex: 1 1 100%; width: 100%; min-width: 0; margin: 8px 0 0; }
