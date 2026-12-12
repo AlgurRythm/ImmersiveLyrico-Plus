@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImmersiveLyrico+ Settings</title>
+<link rel="icon" href="favicon.ico?v=3" type="image/x-icon">
+<link rel="stylesheet" href="/UI/appearance.css">
+<link rel="stylesheet" href="/UI/color.css">
+<link rel="stylesheet" href="/UI/position.css">
+<script src="/Code/common.js"></script>
+<style>
+  .yt-head { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+  .yt-account { display: flex; align-items: center; gap: 12px; background: var(--panel); border-radius: 14px; padding: 10px 14px; min-width: 200px; }
+  .yt-account img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; }
+  .yt-account .yt-initial { width: 96px; height: 96px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; background: var(--accent); color: var(--on-accent); }
+  .yt-account .yt-initial[hidden] { display: none; }
+  .yt-name { font-weight: 600; font-size: 15px; }
+  .yt-state { font-size: 12px; margin-top: 2px; }
+  .yt-state.on { color: #a6e3a1; }
+  .yt-state.off { color: var(--muted); }
+  /* Switching tabs: the new panel fades and rises in */
+  .panel.on { animation: panel-in .28s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .panel.on { animation: none; } }
+  /* Silence indicator preview: the same size formulas as the lyrics page, at a typical lyric size */
+  .mp-box { height: 84px; border-radius: 10px; background: var(--bg); display: flex; align-items: center; padding: 0 18px;
+            overflow: hidden; margin: 8px 0 4px; font-size: 28px; }
+  .mp-wrap { display: flex; align-items: center; width: 100%; }
+  .mp-note { font-size: calc(0.9em * var(--ms, 1) * var(--note, 1)); font-weight: 700; color: var(--note-c, var(--accent)); line-height: 1; flex: none; }
+  .mp-track { position: relative; border-radius: 3px; background: var(--button); overflow: hidden; flex: none;
+              margin-left: calc(0.3em * var(--ms, 1)); height: calc(0.12em * var(--ms, 1) * var(--barh, 1)); min-height: 2px; width: 60%; }
+  .mp-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--bar-c, var(--accent));
+             animation: mp-fill 3s linear infinite; }
+  @keyframes mp-fill { from { width: 0; } to { width: 100%; } }
+  .mp-caption { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="tabs">
+    <h1>Settings</h1>
+    <button class="tab on" data-tab="music">Music source</button>
+    <button class="tab" data-tab="search">Lyric search</button>
+    <button class="tab" data-tab="display">Lyrics display</button>
+    <button class="tab" data-tab="look">Look</button>
+    <button class="tab" data-tab="video">Music video</button>
+    <button class="tab" data-tab="data">Your data</button>
+    <button class="tab" data-tab="youtube">YouTube Music</button>
+    <a class="tab" href="index.html" style="margin-top:14px;">&larr; Back to player</a>
+  </aside>
+
+  <main class="content">
+
+    <section class="panel on" data-panel="music">
+      <h2 class="section-title">Music source</h2>
+      <p class="sub">Which app the lyrics follow. Saved on the bridge.</p>
+      <div class="card">
+        <div class="row">
+          <span>Follow</span>
+          <select id="output"></select>
+        </div>
+        <p>Whatever is playing, Spotify, YouTube in a browser, or YouTube Music.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="search">
+      <h2 class="section-title">Lyric search</h2>
+      <p class="sub">Saved on the bridge. The first source in the list with lyrics is used.</p>
+      <div class="search-cols">
+      <div class="search-left">
+      <div class="card">
+        <h3>Sources, in order</h3>
+        <div id="sources"></div>
+      </div>
+      <div class="card">
+        <h3>Options</h3>
+        <div class="row">
+          <span>Prefer word-for-word lyrics</span>
+          <label class="switch"><input type="checkbox" id="word-first"><span></span></label>
+        </div>
+        <p>A source with word timing is chosen first, and each word is coloured as it is sung.</p>
+        <div class="row">
+          <span>Retry failed searches</span>
+          <label class="switch"><input type="checkbox" id="retry"><span></span></label>
+        </div>
+        <div class="row">
+          <span>Faster lyric search</span>
+          <label class="switch"><input type="checkbox" id="fast"><span></span></label>
+        </div>
+        <p>Shorter waits on the lyric services. Turn it off if a slow connection misses lyrics.</p>
+        <div class="row hint" data-hint="<b>Guarantee</b>: keep searching until the lyrics and the artwork are found (and the video, when a video is shown). It tries again for a few minutes, then stops for that song.">
+          <span>Guarantee lyrics and artwork</span>
+          <label class="switch"><input type="checkbox" id="guarantee"><span></span></label>
+        </div>
+        <p>Keeps searching for a while after a miss, then stops for that song. The video is searched again only when a video is shown.</p>
+        <div class="row hint" data-hint="<b>Save lyrics</b>: each lyric that is found is saved as a .lrc file in the <b>Data/lyric</b> folder next to ImmersiveLyrico+, so it can be used again.">
+          <span>Save lyrics to Data/lyric</span>
+          <label class="switch"><input type="checkbox" id="save-lyrics"><span></span></label>
+        </div>
+        <p>Writes each found lyric to the Data/lyric folder as an .lrc file, and adds it to lyrichistory.json with its album, video and timings.</p>
+        <div class="row hint" data-hint="<b>Save slow finds</b>: save a lyric only when it took more than 30 seconds to find. Quick finds are not saved.">
+          <span>Save only if it took over 30 s</span>
+          <label class="switch"><input type="checkbox" id="save-slow"><span></span></label>
+        </div>
+        <button class="action quiet" id="refresh-lyrics">Search again for the current song</button>
+        <span class="status-text" id="search-status"></span>
+      </div>
+      </div>
+      <div class="card search-test">
+        <h3>Lyric test</h3>
+        <div class="row stack">
+          <span>Name</span>
+          <input type="text" id="test-title" autocomplete="off" style="width:100%;margin-top:6px;">
+        </div>
+        <div class="row stack">
+          <span>Artist</span>
+          <input type="text" id="test-artist" autocomplete="off" style="width:100%;margin-top:6px;">
+        </div>
+        <div class="row stack">
+          <span>Source</span>
+          <select id="test-source" style="width:100%;margin-top:6px;"><option value="">All sources, in order</option></select>
+        </div>
+        <button class="action quiet" id="test-run">Run test</button>
+        <textarea id="test-out" class="log" readonly></textarea>
+      </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="display">
+      <h2 class="section-title">Lyrics display</h2>
+      <p class="sub">Move over a setting to see what it does. The example on the right changes as you adjust them.</p>
+
+      <div class="card">
+        <h3>Lyric scrolling</h3>
+        <div class="row">
+          <span>Allow scroll lyrics</span>
+          <input type="checkbox" id="lyrics-scroll">
+        </div>
+        <div class="row">
+          <span>Seek when a lyric line is clicked</span>
+          <input type="checkbox" id="seek-on-click">
+        </div>
+        <p>With scrolling on, you can scroll the lyrics from start to finish, and a Sync button brings them back to the line being sung. Clicking a line does not move the timeline while scrolling is on.</p>
+      </div>
+
+      <div class="display-grid">
+        <div class="display-cards">
+          <div class="display-row">
+          <div class="card">
+            <h3>Position</h3>
+            <div class="row stack hint" data-hint="<b>Current line height</b>: where the line being sung sits on the panel. Top shows more of the lines to come; Bottom shows more of the lines already sung.">
+              <span>Current line height <span class="value" id="position-value"></span></span>
+              <input type="range" id="position" min="0" max="100" step="5">
+              <div class="chips" id="height-chips">
+                <button class="chip" data-pos="10">Top</button>
+                <button class="chip" data-pos="30">Upper</button>
+                <button class="chip" data-pos="45">Middle</button>
+                <button class="chip" data-pos="60">Lower</button>
+                <button class="chip" data-pos="80">Bottom</button>
+              </div>
+              <div class="caption" id="height-caption"></div>
+            </div>
+            <div class="row stack hint" data-hint="<b>Album column width</b>: how much of the window the album takes. The lyrics get the rest.">
+              <span>Album column width <span class="value" id="side-value"></span></span>
+              <input type="range" id="side" min="25" max="60" step="1">
+            </div>
+            <div class="row stack hint" data-hint="<b>Lyric Position</b>: which side of the panel the lyrics sit on: left, centre or right.">
+              <span>Lyric Position</span>
+              <div class="radios" id="lyric-side">
+                <label><input type="radio" name="lyric-side" value="left"> Left</label>
+                <label><input type="radio" name="lyric-side" value="center"> Center</label>
+                <label><input type="radio" name="lyric-side" value="right"> Right</label>
+              </div>
+            </div>
+            <div class="row stack hint" data-hint="<b>CurrentLyrics Position</b>: which side of the panel the line being sung sits on: left, centre or right.">
+              <span>CurrentLyrics Position</span>
+              <div class="radios" id="current-side">
+                <label><input type="radio" name="current-side" value="left"> Left</label>
+                <label><input type="radio" name="current-side" value="center"> Center</label>
+                <label><input type="radio" name="current-side" value="right"> Right</label>
+              </div>
+            </div>
+            <div class="row hint" data-hint="<b>Show lyrics</b>: off hides the lyrics and lets the album fill the player. The menu can also turn this on and off.">
+              <span>Show lyrics</span>
+              <label class="switch"><input type="checkbox" id="show-lyrics"><span></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Size and spacing</h3>
+            <div class="row stack hint" data-hint="<b>Lyric size</b>: the size of every line. Larger fits fewer words on a line.">
+              <span>Lyric size <span class="value" id="size-value"></span></span>
+              <input type="range" id="size" min="70" max="160" step="5">
+            </div>
+            <div class="row stack hint" data-hint="<b>Current line size</b>: how much bigger the line being sung is than the others. Needs &ldquo;Larger current line&rdquo; on.">
+              <span>Current line size <span class="value" id="current-value"></span></span>
+              <input type="range" id="current" min="80" max="180" step="5">
+            </div>
+            <div class="row stack hint" data-hint="<b>Line gap</b>: the space between one line and the next. Zero packs the lines together.">
+              <span>Line gap <span class="value" id="gap-value"></span></span>
+              <input type="range" id="gap" min="0" max="40" step="1">
+            </div>
+            <div class="row stack hint" data-hint="<b>Blur at the top and bottom</b>: lines near the edges of the panel blur, so the eye stays on the middle.">
+              <span>Blur at the top and bottom <span class="value" id="blur-value"></span></span>
+              <input type="range" id="blur" min="0" max="100" step="5">
+            </div>
+          </div>
+          </div>
+
+          <div class="card wide">
+            <h3>Behaviour</h3>
+            <div class="row hint" data-hint="<b>Highlight</b>: smooth wipe colours the line as it is sung (word by word when word timing is on). Whole line lights the line at once. SmoothLight adds a glow to each word as it is drawn and to the lines next to it.">
+              <span>Highlight</span>
+              <select id="highlight">
+                <option value="wipe">Smooth wipe</option>
+                <option value="line">Whole line</option>
+                <option value="smooth">SmoothLight</option>
+              </select>
+            </div>
+            <div class="row hint" id="smooth-color-row" style="display:none" data-hint="<b>SmoothLight Color</b>: the colour of the glow that follows the words as they are sung.">
+              <span>SmoothLight Color</span>
+              <input type="color" id="smooth-color">
+            </div>
+            <div class="row stack hint" id="smooth-min-row" style="display:none" data-hint="<b>SmoothLight from</b>: only words that take at least this long get the glow. Shorter words are drawn normally.">
+              <span>SmoothLight from <span class="value" id="smooth-min-value"></span></span>
+              <input type="range" id="smooth-min" min="0.2" max="3" step="0.1">
+            </div>
+            <div class="row hint" data-hint="<b>Larger current line</b>: the line being sung grows, using the Current line size.">
+              <span>Larger current line</span>
+              <label class="switch"><input type="checkbox" id="expressive"><span></span></label>
+            </div>
+            <div class="row hint" data-hint="<b>Glow on current line</b>: the line being sung has a soft glow in the accent colour.">
+              <span>Glow on current line</span>
+              <label class="switch"><input type="checkbox" id="glow"><span></span></label>
+            </div>
+            <div class="row hint" data-hint="<b>Tint with glow colour</b>: when on, the glow colour tints the background and the video. When off, the album keeps its own colours, whatever the glow colour is set to.">
+              <span>Tint with glow colour</span>
+              <label class="switch"><input type="checkbox" id="video-glow-on"><span></span></label>
+            </div>
+            <div class="row hint" data-hint="<b>Glow colour</b>: tints the glow behind the lyrics, the album and the background. Clear it to use the album's own colours.">
+              <span>Glow colour</span>
+              <span><input type="color" id="video-glow"> <button class="chip" id="video-glow-clear">Album colours</button></span>
+            </div>
+            <div class="row hint" data-hint="<b>Lyric style</b>: the way the lines move and look.">
+              <span>Lyric style</span>
+              <select id="lyric-style"></select>
+            </div>
+            <div class="row hint" data-hint="<b>Smooth movement</b>: the lyrics slide to the next line. Off makes them jump.">
+              <span>Smooth movement</span>
+              <label class="switch"><input type="checkbox" id="smooth"><span></span></label>
+            </div>
+          </div>
+
+          <div class="card wide style-card" id="style-card">
+            <h3 id="style-card-title">Style settings</h3>
+            <div id="style-params"></div>
+            <button class="action quiet" id="style-reset">Reset this style</button>
+          </div>
+        </div>
+
+        <aside class="sample sample-lyrics">
+          <div class="sample-title">Example</div>
+          <div class="stage" id="preview"></div>
+          <div class="example-caption" id="example-caption">Move over a setting to see what it does.</div>
+        </aside>
+      </div>
+      <div class="card">
+        <h3>Silence indicator</h3>
+        <div class="mp-box" id="music-preview">
+          <div class="mp-wrap" id="mp-wrap">
+            <span class="mp-note" id="mp-note">&#9834;</span>
+            <div class="mp-track" id="mp-track"><div class="mp-fill" id="mp-fill"></div></div>
+          </div>
+        </div>
+        <p class="mp-caption">Live preview. The sizes follow a lyric line of normal size.</p>
+        <div class="row stack">
+          <span>Whole size <span class="value" id="music-scale-value"></span></span>
+          <input type="range" id="music-scale" min="50" max="200" step="5">
+        </div>
+        <div class="row stack">
+          <span>Note size <span class="value" id="music-note-value"></span></span>
+          <input type="range" id="music-note" min="50" max="200" step="5">
+        </div>
+        <div class="row stack">
+          <span>Bar thickness <span class="value" id="music-bar-h-value"></span></span>
+          <input type="range" id="music-bar-h" min="30" max="300" step="5">
+        </div>
+        <div class="row stack">
+          <span>Bar length <span class="value" id="music-bar-l-value"></span></span>
+          <input type="range" id="music-bar-l" min="20" max="100" step="5">
+        </div>
+        <div class="row">
+          <span>Note colour</span>
+          <span><input type="color" id="music-color"> <button class="chip" id="music-color-reset">Default</button></span>
+        </div>
+        <div class="row">
+          <span>Bar colour</span>
+          <span><input type="color" id="music-bar-color"> <button class="chip" id="music-bar-color-reset">Default</button></span>
+        </div>
+        <p>The note and the bar shown during a quiet part of a song. Set each one separately, or the whole indicator at once.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="look">
+      <h2 class="section-title">Look</h2>
+      <p class="sub">Each card has a sample on the right that changes as you adjust it.</p>
+
+      <div class="item">
+        <div class="card">
+          <h3>Background</h3>
+          <div class="row">
+            <span>Album background</span>
+            <select id="backdrop">
+              <option value="off">Off (theme colour)</option>
+              <option value="blur">Blurred album art</option>
+              <option value="dim">Dimmed album art</option>
+              <option value="video">Music video behind player</option>
+            </select>
+          </div>
+          <div class="row stack">
+            <span>Background strength <span class="value" id="strength-value"></span></span>
+            <input type="range" id="strength" min="10" max="100" step="5">
+          </div>
+          <div class="row stack">
+            <span>Background blur <span class="value" id="bg-blur-value"></span></span>
+            <input type="range" id="bg-blur" min="0" max="100" step="5">
+          </div>
+          <div class="row">
+            <span>Dim background</span>
+            <label class="switch"><input type="checkbox" id="dim-on"><span></span></label>
+          </div>
+          <div class="row stack">
+            <span>Dim amount <span class="value" id="dim-value"></span></span>
+            <input type="range" id="dim-amount" min="0" max="90" step="5">
+          </div>
+          <p>Uses the album art of the song playing, behind the player.</p>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box" id="bg-sample">
+            <img class="bgs-art" id="bgs-art" src="Placeholder-BG.png" alt="">
+            <div class="bgs-dim" id="bgs-dim"></div>
+            <img class="bgs-album" src="Placeholder-Album.png" alt="">
+            <div class="bgs-line">Sample lyric line</div>
+          </div>
+          <div class="sample-text" id="bg-sample-text"></div>
+        </aside>
+      </div>
+
+      <div class="item">
+        <div class="card">
+          <h3>Theme and colours</h3>
+          <div class="row">
+            <span>Theme</span>
+            <select id="theme">
+              <option value="mocha">Mocha (dark blue)</option>
+              <option value="light">Light</option>
+              <option value="black">Black</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Accent colour</span>
+            <span><input type="color" id="c-accent"> <button class="chip" data-clear="accent">Theme</button></span>
+          </div>
+          <div class="row">
+            <span>Background colour</span>
+            <span><input type="color" id="c-background"> <button class="chip" data-clear="background">Theme</button></span>
+          </div>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box" id="theme-sample">
+            <div class="swatches">
+              <span class="swatch" id="sw-bg"></span>
+              <span class="swatch" id="sw-panel"></span>
+              <span class="swatch" id="sw-accent"></span>
+              <span class="swatch" id="sw-button"></span>
+            </div>
+            <div class="sample-lines"><div class="sample-accent" id="theme-accent-line">ImmersiveLyrico+</div></div>
+          </div>
+          <div class="sample-text">The swatches show the background, panel, accent and button colours.</div>
+        </aside>
+      </div>
+
+      <div class="item">
+        <div class="card">
+          <h3>Lyric colours</h3>
+          <div class="row">
+            <span>Lyric colour</span>
+            <span><select id="ls-lyric-mode"><option value="default">Grey (default)</option><option value="custom">Custom</option><option value="theme">Theme</option></select> <input type="color" id="ls-lyric-color"></span>
+          </div>
+          <div class="row">
+            <span>Current line colour</span>
+            <span><select id="ls-current-mode"><option value="default">White (default)</option><option value="custom">Custom</option><option value="theme">Theme</option></select> <input type="color" id="ls-current-color"></span>
+          </div>
+          <p>Theme takes the colour from the accent colour.</p>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box">
+            <div class="sample-lines">
+              <div class="sample-idle" id="cs-idle">The line waiting to be sung</div>
+              <div class="sample-active" id="cs-active">The line being sung</div>
+            </div>
+          </div>
+          <div class="sample-text">The colours the player uses for lines that are waiting and the line being sung.</div>
+        </aside>
+      </div>
+
+      <div class="item">
+        <div class="card">
+          <h3>Fonts</h3>
+          <div class="row">
+            <span>Interface font</span>
+            <select id="font-ui"></select>
+          </div>
+          <div class="row">
+            <span>Lyrics font</span>
+            <select id="font-lyrics"></select>
+          </div>
+          <div class="row">
+            <span>Current line font</span>
+            <select id="ls-current-font"></select>
+          </div>
+          <div class="row">
+            <span>Title font</span>
+            <select id="font-title"></select>
+          </div>
+          <div class="row">
+            <span>Artist font</span>
+            <select id="font-artist"></select>
+          </div>
+          <p>A font is used only if it is installed on this PC.</p>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box">
+            <div class="sample-lines">
+              <div id="fs-ui" class="sample-font">Interface text</div>
+              <div id="fs-lyric" class="sample-font sample-idle">Lyric line</div>
+              <div id="fs-current" class="sample-font sample-active">Current line</div>
+            </div>
+          </div>
+          <div class="sample-text" id="fs-text"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="video">
+      <h2 class="section-title">Music video</h2>
+      <p class="sub">Videos are found on YouTube and YouTube Music. No key is needed.</p>
+
+      <div class="item">
+        <div class="card">
+          <h3>Album</h3>
+          <div class="row hint" data-hint="<b>Album as video</b>: the music video takes the album picture's place, the same height, with no bars and no hover.">
+            <span>Album as video</span>
+            <label class="switch"><input type="checkbox" id="set-album-video"><span></span></label>
+          </div>
+          <div class="row hint" data-hint="<b>Spinning vinyl</b>: the album picture turns like a record while the song plays.">
+            <span>Spinning vinyl</span>
+            <label class="switch"><input type="checkbox" id="set-vinyl"><span></span></label>
+          </div>
+          <div class="row hint" data-hint="<b>Set video as background</b>: the album picture comes back, and the video plays behind the player instead.">
+            <span>Set video as background</span>
+            <label class="switch"><input type="checkbox" id="set-video-bg"><span></span></label>
+          </div>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box">
+            <img class="vs-album" id="vs-album" src="Placeholder-Album.png" alt="">
+            <div class="vs-label" id="vs-label"></div>
+          </div>
+          <div class="sample-text">Shows where the video goes.</div>
+        </aside>
+      </div>
+
+      <div class="item">
+        <div class="card">
+          <h3>Picture</h3>
+          <div class="row hint" data-hint="<b>Quality</b>: how sharp the video is. Higher looks better and loads slower.">
+            <span>Quality</span>
+            <select id="video-quality">
+              <option value="240">240p (smallest)</option>
+              <option value="360">360p</option>
+              <option value="480">480p</option>
+              <option value="720">720p (largest)</option>
+            </select>
+          </div>
+          <div class="row stack hint" data-hint="<b>Size</b>: how big the video picture is inside its box. Above 100% zooms in.">
+            <span>Size <span class="value" id="video-size-value"></span></span>
+            <input type="range" id="video-size" min="50" max="200" step="5">
+          </div>
+          <div class="row hint" data-hint="<b>Captions</b>: show the song's captions on the video, when YouTube has them.">
+            <span>Captions</span>
+            <label class="switch"><input type="checkbox" id="set-video-captions"><span></span></label>
+          </div>
+        </div>
+        <aside class="sample">
+          <div class="sample-title">Sample</div>
+          <div class="sample-box">
+            <img class="vp-img" id="vp-img" src="Placeholder-Album.png" alt="">
+            <div class="vs-label" id="vp-label"></div>
+          </div>
+          <div class="sample-text">The picture at the chosen size.</div>
+        </aside>
+      </div>
+
+      <div class="item solo">
+        <div class="card">
+          <h3>Finding videos</h3>
+          <div class="row hint" data-hint="<b>Pick automatically</b>: the video closest in length to the song is used. Off means you choose each one with Search video in the menu.">
+            <span>Pick automatically</span>
+            <label class="switch"><input type="checkbox" id="set-video-auto"><span></span></label>
+          </div>
+          <div class="row stack hint" data-hint="<b>Length tolerance</b>: how many seconds a video may differ from the song and still count as a match.">
+            <span>Length tolerance <span class="value" id="video-tol-value"></span></span>
+            <input type="range" id="video-tol" min="2" max="30" step="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="item solo">
+        <div class="card">
+          <h3>Saved choices</h3>
+          <p>Each song remembers the video you picked.</p>
+          <button class="action quiet" id="forget-videos">Forget saved video choices</button>
+          <span class="status-text" id="forget-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="data">
+      <h2 class="section-title">Your data</h2>
+      <p class="sub">Your display, colours, fonts and player layout are saved automatically in this browser.</p>
+      <div class="card">
+        <h3>Backup</h3>
+        <div class="data-row">
+          <button class="action" id="export">Export settings</button>
+          <label class="action quiet" style="cursor:pointer;">Import settings
+            <input type="file" id="import-file" accept="application/json" style="display:none;">
+          </label>
+        </div>
+        <p>Export saves a file you can keep or move to another browser. Import replaces the display and customization settings in this browser.</p>
+      </div>
+      <div class="card">
+        <h3>Reset</h3>
+        <div class="data-row">
+          <button class="action quiet" id="reset-layout">Reset player layout</button>
+          <button class="action quiet" id="reset-display">Reset display and customization</button>
+        </div>
+      </div>
+      <p id="data-status"></p>
+    </section>
+
+    <section class="panel" data-panel="youtube">
+      <div class="yt-head">
+        <div class="yt-account">
+          <img id="yt-avatar" alt="" hidden>
+          <span id="yt-initial" class="yt-initial" hidden></span>
+          <div>
+            <div class="yt-name" id="yt-name">Not signed in</div>
+            <div class="yt-state off" id="yt-state">Not connected</div>
+          </div>
+        </div>
+      </div>
+      <h2 class="section-title">YouTube Music</h2>
+      <p class="sub">Sign in so music videos and lyrics can use your YouTube Music account.</p>
+      <div class="card">
+        <h3>Sign in</h3>
+        <p>Click the button. A browser window opens on YouTube Music. Sign in with your email there, and ImmersiveLyrico+ saves the sign-in automatically and closes that window.</p>
+        <div class="data-row">
+          <button class="action" id="yt-signin">Sign in to YouTube Music</button>
+          <button class="action quiet" id="yt-logout">Log out or switch account</button>
+        </div>
+        <p id="yt-signin-status"></p>
+      </div>
+      <div class="card">
+        <h3>Playlists</h3>
+        <p>Paste a YouTube or YouTube Music playlist link. Tick the playlists to show in the menu. Public playlists work without signing in; sign in only for your account and private playlists.</p>
+        <div class="data-row">
+          <input id="pl-url" placeholder="https://music.youtube.com/playlist?list=..." style="flex:1;min-width:0;">
+          <button class="action" id="pl-add">Add playlist</button>
+        </div>
+        <p id="pl-status"></p>
+        <div class="row"><span>Show the playlist button in the player</span>
+          <input type="checkbox" id="pl-show"></div>
+        <div id="pl-list"></div>
+        <div class="data-row">
+          <button class="action quiet" id="pl-refresh">Refresh playlists</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Sync</h3>
+        <div class="row stack">
+          <span>Read the player every <span class="value" id="sync-value"></span></span>
+          <input type="range" id="sync-seconds" min="0.5" max="30" step="0.5">
+        </div>
+        <div class="row">
+          <span>Resync play and pause at each read</span>
+          <input type="checkbox" id="resync-state">
+        </div>
+        <div class="row">
+          <span>Show a bar for the time to the next read</span>
+          <input type="checkbox" id="show-sync-bar">
+        </div>
+        <p>A shorter time follows the music more closely but reads more often. The bar shows how far to the next read.</p>
+      </div>
+      <div class="card">
+        <h3>Album art quality</h3>
+        <div class="row stack">
+          <span>Size <span class="value" id="album-quality-value"></span></span>
+          <input type="range" id="album-quality" min="0" max="100" step="1">
+        </div>
+        <p>Size of the album and background art for YouTube Music songs. The far left is 16 px, the size of an .ico file. The far right is the original picture.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/Code/lyricstyle.js"></script>
+<script src="/Code/settings.js"></script>
+<script>
+/* Each font list ends with "Import...". Choosing it copies a font file into the bridge's "font" folder,
+   then the font is added to every font list and selected in the list that asked for it. */
+(function () {
+  const IMPORT = "__import__";
+  const lists = ["font-ui", "font-lyrics", "ls-current-font", "font-title", "font-artist"].map(id => document.getElementById(id)).filter(Boolean);
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.style.display = "none";
+  document.body.appendChild(picker);
+  const status = document.createElement("p");
+  status.id = "font-import-status";
+  const fontsCard = lists[0] && lists[0].closest(".card");
+  if (fontsCard) fontsCard.appendChild(status);
+
+  let asking = null;   // the list that asked for an import
+
+  function say(text) { status.textContent = text; }
+
+  function addFontOption(sel, name) {
+    if ([...sel.options].some(o => o.value === name)) return;
+    sel.insertBefore(new Option(name, name), sel.querySelector('option[value="' + IMPORT + '"]'));
+  }
+
+  function savedStyle() {
+    try { return JSON.parse(localStorage.getItem("bl-lyric-style") || "{}") || {}; } catch (e) { return {}; }
+  }
+
+  function savedValue(sel) {
+    const style = savedStyle();
+    if (sel.id === "font-ui") return BL.load().fonts.ui;
+    if (sel.id === "font-title") return BL.load().fonts.title;
+    if (sel.id === "font-artist") return BL.load().fonts.artist;
+    if (sel.id === "font-lyrics") return style.lyricFont;
+    if (sel.id === "ls-current-font") return style.currentFont;
+    return null;
+  }
+
+  // Title and Artist fonts: the built-in choices, then the saved choice.
+  const titleArtist = { "font-title": "Bahnschrift", "font-artist": "Segoe UI" };
+  Object.keys(titleArtist).forEach(id => {
+    const sel = document.getElementById(id);
+    BL.FONT_CHOICES.forEach(name => sel.add(new Option(name, name)));
+    sel.value = BL.load().fonts[id === "font-title" ? "title" : "artist"] || titleArtist[id];
+    sel.addEventListener("change", () => {
+      const key = id === "font-title" ? "title" : "artist";
+      const next = BL.load();
+      BL.save(Object.assign({}, next, { fonts: Object.assign({}, next.fonts, { [key]: sel.value }) }));
+    });
+  });
+
+  lists.forEach(sel => {
+    sel.add(new Option("Import\u2026", IMPORT));
+    sel.dataset.prev = sel.value;
+    sel.addEventListener("change", e => {
+      if (sel.value !== IMPORT) { sel.dataset.prev = sel.value; return; }
+      e.stopImmediatePropagation();          // the settings handlers must not see the "Import" choice
+      asking = sel;
+      picker.click();
+    }, true);
+  });
+
+  // Fonts already in the folder, then the saved choice for each list.
+  fetch("/api/fonts", { cache: "no-store" })
+    .then(r => r.json())
+    .then(files => {
+      (files || []).forEach(file => {
+        const name = BL.fontNameFor(file);
+        lists.forEach(sel => addFontOption(sel, name));
+      });
+      lists.forEach(sel => {
+        const value = savedValue(sel);
+        if (value && [...sel.options].some(o => o.value === value)) {
+          sel.value = value;
+          sel.dataset.prev = value;
+        }
+      });
+    })
+    .catch(() => { /* no bridge: only the built-in fonts */ });
+
+  picker.addEventListener("change", async () => {
+    const file = picker.files[0];
+    picker.value = "";
+    const sel = asking;
+    asking = null;
+    if (!sel) return;
+    if (!file) { sel.value = sel.dataset.prev; return; }
+    say("Importing " + file.name + "\u2026");
+    try {
+      const r = await fetch("/api/font/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream", "X-Font-Name": encodeURIComponent(file.name) },
+        body: file,
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Import failed.");
+      const face = new FontFace(data.name, "url(/font/" + encodeURIComponent(data.file) + ")");
+      await face.load();
+      document.fonts.add(face);
+      lists.forEach(list => addFontOption(list, data.name));
+      sel.value = data.name;
+      sel.dataset.prev = data.name;
+      sel.dispatchEvent(new Event("change"));   // the settings save it
+      say("Added " + data.name + ".");
+    } catch (err) {
+      sel.value = sel.dataset.prev;
+      say(err.message || "That file could not be used as a font.");
+    }
+  });
+  picker.addEventListener("cancel", () => { if (asking) { asking.value = asking.dataset.prev; asking = null; } });
+})();
+</script>
+</body>
+</html>
