@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Data/web/logo.jpeg" alt="ImmersiveLyrico+ Logo" width="180">
+</p>
+
 # ImmersiveLyrico+
 
 **ImmersiveLyrico+** is a free, open-source music and lyrics companion that displays synchronized lyrics while your music plays. It brings your currently playing music, lyrics, album artwork, playlists and music videos together in one customizable browser-based interface.
