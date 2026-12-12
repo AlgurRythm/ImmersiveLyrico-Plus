@@ -1,6 +1,8 @@
+# Count application source files in GitHub's language breakdown.
+*.py linguist-language=Python linguist-detectable=true linguist-generated=false
+*.js linguist-language=JavaScript linguist-detectable=true linguist-generated=false
+*.html linguist-language=HTML linguist-detectable=true linguist-generated=false
+*.css linguist-language=CSS linguist-detectable=true linguist-generated=false
 
-*.py linguist-language=Python
-*.js linguist-language=JavaScript
-*.html linguist-language=HTML
-*.css linguist-language=CSS
-*.bat linguist-language=Batchfile
+# The Windows launcher is not application source code; omit it from the language bar.
+*.bat linguist-detectable=false
