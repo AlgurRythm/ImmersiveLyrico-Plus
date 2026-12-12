@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImmersiveLyrico+</title>
+<link rel="icon" href="favicon.ico?v=3" type="image/x-icon">
+<link rel="stylesheet" href="/UI/appearance.css">
+<link rel="stylesheet" href="/UI/color.css">
+<link rel="stylesheet" href="/UI/position.css">
+<link rel="stylesheet" href="/UI/playlists.css">
+<script src="/Code/common.js"></script>
+</head>
+<body>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="dimmer" id="dimmer" hidden></div>
+
+<button class="menu-btn" id="menu-btn" data-part="menu" aria-label="Menu" title="Menu">&#8943;</button>
+<button class="menu-btn pl-btn" id="pl-btn" hidden data-part="playlists" aria-label="Playlists" title="Playlists">&#9835;</button>
+<div class="pl-pop" id="pl-pop" hidden></div>
+<div class="menu" id="menu" hidden>
+  <a class="menu-item" href="settings.html">Settings</a>
+  <button class="menu-item sep" id="m-refresh" disabled>Refresh lyrics</button>
+  <button class="menu-item sub" id="m-search" disabled>Search lyrics</button>
+  <button class="menu-item sep" id="m-lyrics">Show lyrics: on</button>
+  <button class="menu-item" id="m-edit" disabled>Edit layout</button>
+  <button class="menu-item sep" id="m-vinyl">Spinning vinyl: off</button>
+  <button class="menu-item" id="m-video">Album as video: off</button>
+  <button class="menu-item" id="m-offset" disabled>Offset...</button>
+</div>
+<div class="menu help-menu" id="help-menu" hidden>
+  <button class="menu-item" id="m-video-search" disabled>Search video</button>
+  <button class="menu-item" id="m-art" disabled>Choose artwork...</button>
+  <button class="menu-item sep" id="m-import">Import lyrics (.lrc)...</button>
+  <button class="menu-item" id="m-export">Export lyrics (.lrc)</button>
+  <button class="menu-item" id="m-clear-lrc">Remove imported lyrics</button>
+  <button class="menu-item sep" id="m-info">Info</button>
+  <button class="menu-item sep" id="m-console">Console</button>
+</div>
+<button class="help-btn" id="help-btn" aria-label="Tools" title="Tools">?</button>
+<aside id="pl-panel" class="pl-panel" aria-label="Playlist" hidden>
+  <div class="pl-head">
+    <div>
+      <div class="pl-title" id="pl-panel-title"></div>
+      <div class="pl-count" id="pl-panel-count"></div>
+    </div>
+    <button class="pl-close" id="pl-panel-close" aria-label="Close playlist" title="Close">&times;</button>
+  </div>
+  <div class="pl-player" id="pl-player" hidden>
+    <div id="pl-yt"></div>
+    <div class="pl-controls">
+      <button id="pl-prev">Prev</button>
+      <button class="primary" id="pl-toggle">Play</button>
+      <button id="pl-next">Next</button>
+      <input type="range" id="pl-volume" min="0" max="100" step="1" title="Volume" aria-label="Volume">
+    </div>
+    <div class="pl-now-row"><img class="pl-art" id="pl-art" alt="" hidden><div class="pl-now" id="pl-now"></div></div>
+  </div>
+  <ol class="pl-songs" id="pl-songs"></ol>
+</aside>
+<div class="acct" id="acct" hidden><img id="acct-img" alt=""><span id="acct-name"></span></div>
+<div class="sync-bar" id="sync-bar" hidden><div id="sync-fill"></div></div>
+<input type="file" id="lrc-file" accept=".lrc,text/plain" hidden>
+
+<div id="editbar">
+  <span>Drag to move · Corner to scale · Top dot to turn · Esc to finish</span>
+  <button id="edit-reset">Reset layout</button>
+  <button class="primary" id="edit-done">Done</button>
+</div>
+
+<main class="player" id="player">
+  <section class="side">
+    <div class="part editable" data-part="art" id="part-art">
+      <img id="art" alt="">
+      <div id="videobox" hidden></div>
+    </div>
+    <div class="part" id="part-info">
+      <div id="title" data-part="title">Nothing playing</div>
+      <div id="artist" data-part="artist">Play something in Spotify, YouTube or YouTube Music</div>
+    </div>
+    <div class="part" id="part-controls">
+      <div class="part editable" id="part-timeline" data-part="timeline" style="width:100%;">
+        <div id="bar" title="Drag to move through the song"><div id="fill"></div></div>
+        <div id="times"><span id="now">0:00</span><span id="total">--:--</span></div>
+      </div>
+      <button id="play" data-part="play" disabled title="Play / pause">&#9654;</button>
+      <span class="kind" id="kind"></span>
+    </div>
+  </section>
+  <section id="lyrics">
+    <button class="lyrics-sync" id="lyrics-sync" hidden>Sync</button>
+    <div id="list"></div>
+    <div id="status">Waiting for ImmersiveLyrico+...</div>
+  </section>
+</main>
+
+<dialog id="console-dialog">
+  <h2>Console</h2>
+  <p>Type JavaScript and press Run (or Ctrl+Enter). Try <code>BLData.lyrics()</code>.</p>
+  <textarea id="c-input" rows="5" spellcheck="false" placeholder="BLData.lyrics()"></textarea>
+  <pre id="c-output"></pre>
+  <div class="dialog-buttons">
+    <button class="primary" id="c-run">Run</button>
+    <button id="c-clear">Clear</button>
+    <button id="c-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="info-dialog">
+  <h2>Info</h2>
+  <dl class="info-rows" id="info-body"></dl>
+  <div class="dialog-buttons">
+    <button class="primary" id="info-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="art-dialog">
+  <h2>Choose artwork</h2>
+  <div id="art-step-confirm">
+    <label>Name
+      <input id="art-title" autocomplete="off">
+    </label>
+    <label>Artist
+      <input id="art-artist" autocomplete="off">
+    </label>
+    <div class="dialog-buttons">
+      <button id="art-auto">Back to automatic</button>
+      <button class="primary" id="art-go">Search artwork</button>
+      <button id="art-close">Close</button>
+    </div>
+  </div>
+  <div id="art-step-choose" hidden>
+    <p id="art-info"></p>
+    <div id="art-list"></div>
+    <div class="row"><span>Use for</span>
+      <select id="art-target">
+        <option value="both">Album and background</option>
+        <option value="album">Album only</option>
+        <option value="bg">Background only</option>
+      </select></div>
+    <div class="dialog-buttons">
+      <button id="art-back">Back</button>
+      <button id="art-auto2">Back to automatic</button>
+      <button id="art-close2">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="offset-dialog" class="offset-panel" hidden>
+  <h2>Offset</h2>
+  <p>Plus shows the lyrics or video later, minus earlier.</p>
+  <div class="offset-preview">
+    <div class="op-box" id="op-box">
+      <div class="op-lyric" id="op-lyric"></div>
+    </div>
+    <div class="op-none" id="op-none" hidden>No video is chosen for this song.</div>
+  </div>
+  <div class="row"><span>Step</span>
+    <span id="off-step">
+      <button class="chip" data-step="0.1">0.1 s</button>
+      <button class="chip" data-step="0.5">0.5 s</button>
+      <button class="chip" data-step="1">1 s</button>
+    </span></div>
+  <div class="row"><span>Lyrics</span>
+    <span><button class="chip" id="lo-minus">&minus;0.5 s</button> <span id="lo-value">0.0 s</span> <button class="chip" id="lo-plus">+0.5 s</button></span></div>
+  <div class="row"><span>Video</span>
+    <span><button class="chip" id="vo-minus">&minus;0.5 s</button> <span id="vo-value">0.0 s</span> <button class="chip" id="vo-plus">+0.5 s</button></span></div>
+  <div class="row"><span>Audio jump</span>
+    <span><button class="chip" id="ao-minus">&minus;0.5 s</button> <span id="ao-value">now</span> <button class="chip" id="ao-plus">+0.5 s</button></span></div>
+  <div class="row"><span>Save for</span>
+    <select id="off-scope"><option value="song">This song (title and artist)</option><option value="video">This video only</option></select></div>
+  <p id="off-note"></p>
+  <p class="op-hint">Audio jump moves the music in the player app once. It is not saved.</p>
+  <div class="dialog-buttons">
+    <button id="off-reset">Reset</button>
+    <button class="primary" id="off-close">Done</button>
+  </div>
+</div>
+
+<dialog id="video-dialog">
+  <h2>Music video</h2>
+  <label>Name
+    <input id="v-title" autocomplete="off">
+  </label>
+  <label>Artist
+    <input id="v-artist" autocomplete="off">
+  </label>
+  <p class="result" id="v-result"></p>
+  <div id="v-list"></div>
+  <div class="dialog-buttons">
+    <button class="primary" id="v-go">Search YouTube</button>
+    <button id="v-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="search-dialog">
+  <div id="s-step-confirm">
+    <h2>Search lyrics</h2>
+    <label>Name
+      <input id="s-title" autocomplete="off">
+    </label>
+    <label>Artist
+      <input id="s-artist" autocomplete="off">
+    </label>
+    <p id="s-current"></p>
+    <p class="result" id="s-result"></p>
+    <div class="dialog-buttons">
+      <button id="s-use">Use current</button>
+      <button class="primary" id="s-go">Search all sources</button>
+      <button id="s-close">Close</button>
+    </div>
+  </div>
+  <div id="s-step-choose" hidden>
+    <h2>Choose lyrics</h2>
+    <p id="s-choose-info"></p>
+    <div id="s-candidates"></div>
+    <div class="dialog-buttons">
+      <button id="s-back">Back</button>
+      <button id="s-exit">Exit</button>
+      <button id="s-close2">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="lyrics-view" class="lyrics-view">
+  <button class="dialog-x" id="lv-x" aria-label="Close" title="Close">&times;</button>
+  <h2 id="lv-title"></h2>
+  <div class="lv-body" id="lv-body"></div>
+</dialog>
+
+<script src="/Code/lyricstyle.js"></script>
+<script src="/Code/player-data.js"></script>
+<script src="/Code/player-1.js"></script>
+<script src="/Code/player-2.js"></script>
+<script src="/Code/tools-menu.js"></script>
+<script src="/Code/playlists.js"></script>
+</body>
+</html>
