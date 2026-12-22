@@ -13,36 +13,53 @@ This means you run the app on your own machine; the computer hosting it needs to
 ## Features
 
 ### Now Playing
-- Displays the currently playing song's title, artist, album artwork and playback timeline.
-- Control playback directly from the page with play, pause and seek.
-- Album artwork and the player background can follow the currently playing song.
-- Play music videos behind the player for a more visual listening experience.
+- Shows the currently playing song's title, artist, album artwork and playback timeline.
+- Control playback from the page with play, pause and seek.
+- Album artwork and the player background can follow the song that is playing.
+- Show a music video as the album picture, or behind the player.
+- Spinning vinyl option for the album picture.
+- Choose which app to follow: Auto, Spotify, YouTube, or YouTube Music.
 
 ### Synchronized Lyrics
-- Displays synchronized lyrics line by line or word by word, depending on the available lyrics.
-- Choose from several lyric animation styles, with an optional glow effect.
-- Manually scroll through lyrics without losing your place; use the **Sync** button to jump back to the currently active line.
-- Click a lyric line to seek to that point in the song, or disable lyric-line seeking.
-- Silence indicator with a ♪ note and bar during quiet parts; customize its size, colour and length.
-- Import and export `.lrc` lyric files, and save lyrics you find for later use.
+- Shows lyrics line by line, or word by word when the source provides word timing, with each word coloured as it is sung.
+- Choose from several lyric styles, with an optional glow on the current line.
+- SmoothLight highlight that adds a glow to words as they are drawn.
+- Scroll the lyrics by hand, then use the **Sync** button to jump back to the line being sung.
+- Click a lyric line to seek to that point in the song (can be turned off).
+- Silence indicator with a ♪ note and bar during quiet parts, with its own size, colour and length settings.
+- Search several lyric sources in your chosen order, with optional retries and a **Guarantee** mode that keeps searching for a while.
+- Prefer word-for-word lyrics when they are available.
+- Search again for the current song, or run a lyric test against one source or all of them.
+- Import and export `.lrc` lyric files, and save each found lyric to `Data/lyric` as a `.lrc` file with a history entry.
+
+### Music Videos
+- Finds videos on YouTube and YouTube Music that match the song's length, picked automatically or chosen by you.
+- Adjust video quality, size, length tolerance and captions.
+- Forget saved video choices at any time.
 
 ### Playlists and YouTube Music
-- Paste a YouTube or YouTube Music playlist link and select which songs to display.
-- Open a playlist side panel from the playlist button beside the menu.
-- Use the embedded player controls for play, pause, next, previous, volume and automatic playback of the next song.
-- If a song cannot play in the embedded player, an audio fallback may be used.
-- Sign in to YouTube Music, see the signed-in account in the corner and log out when needed.
+- Paste a YouTube or YouTube Music playlist link and tick which playlists appear in the menu.
+- A playlist side panel with an embedded player: play, pause, previous, next, volume, and automatic next-song playback.
+- If a song cannot play in the embedded player, its audio is played through the bridge instead.
+- Sign in to YouTube Music from the app, see the signed-in account in the top corner, and log out or switch accounts when needed.
 
 ### Customization and Settings
-- Customize colours, themes, fonts and album artwork size.
-- Adjust the layout, including responsive rules for different screen shapes.
-- Configure synchronization speed from 0.5 to 30 seconds.
-- See a bar indicating the time until the next playback-position read.
-- Use animated panels and menus throughout the interface.
+- Themes (Mocha, Light, Black), custom accent and background colours, and separate lyric and current-line colours.
+- Choose interface, lyric, and title and artist fonts, including fonts you import.
+- Adjust lyric size, current-line size, line gap, blur, and where the lyrics and current line sit.
+- Album column width and album art size.
+- Synchronization every 0.5 to 30 seconds, with an optional bar showing the time until the next read.
+- Export your display settings as a file, import them back, or reset them.
+- Each setting has a live example beside it.
 
 ### Built-in Tools
 - Open the **?** panel for app information, the console, lyric import and export, and video and artwork search.
-- Use the three-dot menu to access the remaining options.
+- Use the three-dot menu for lyric poster, refresh, search, edit layout, offset, and the remaining options.
+
+### Lyric Poster
+- A full-screen poster view that shows word-timed lyrics with large, animated text.
+- Settings for long words, big lines, repeated lines, and colour contrast.
+- Works only for songs with word-by-word lyrics.
 
 ## Installation (Windows)
 
@@ -61,7 +78,7 @@ That's it! The ImmersiveLyrico+ player should now open in your browser.
 ## Compatibility
 
 - **Windows:** Supported platform. Use `start.bat` to launch the app.
-- **Linux:** Partial support; still being tested and improved.
+- **Linux:** Partial support; still being tested and improved. Playback reading uses MPRIS.
 - **macOS:** Not currently supported.
 - **Android:** Not currently supported.
 - **iOS:** Not currently supported.
